@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Заявка на работу</title>
+  <style>
+    :root { --bg1:#4facfe; --bg2:#00f2fe; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    h2 {
+      margin: 0 0 20px;
+      text-align: center;
+      font-size: 1.6rem;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 5px;
+      font-weight: 600;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+
+    textarea { resize: vertical; min-height: 70px; }
+
+    button {
+      background: var(--bg1);
+      color: white;
+      font-weight: bold;
+      margin-top: 15px;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { background: var(--bg2); }
+
+    .price-box {
+      margin-top: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      color: #222;
+    }
+
+    .slider-wrap { margin: 10px 0 20px; }
+    .slider-label {
+      text-align: center;
+      font-size: 14px;
+      color: #444;
+      margin-top: 5px;
+    }
+
+    input[type=range] {
+      width: 100%;
+      -webkit-appearance: none;
+      height: 8px;
+      border-radius: 5px;
+      background: #ddd;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--bg1);
+      cursor: pointer; box-shadow: 0 0 5px rgba(0,0,0,.3);
+      transition: .2s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { background: var(--bg2); }
+    input[type=range]::-moz-range-thumb {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--bg1);
+      cursor: pointer; border: none;
+    }
+
+    /* ==== Модалка ==== */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      text-align: center;
+      max-width: 400px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .modal h3 { margin-top: 0; }
+    .promo { font-size: 20px; font-weight: bold; margin: 10px 0; color: var(--bg1); }
+    .close-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: var(--bg1);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .close-btn:hover { background: var(--bg2); }
+
+    .tg-link {
+      color: #0088cc;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .tg-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ==== адаптивность ==== */
+    @media (max-width: 600px) {
+      .card { padding: 15px; border-radius: 12px; max-width: 95%; }
+      h2 { font-size: 20px; }
+      label { font-size: 14px; }
+      select, textarea, input, button { font-size: 14px; padding: 10px; }
+      .price-box { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Оставить заявку</h2>
+    <form id="orderForm">
+      <label>Тема работы:</label>
+      <input type="text" name="subject" placeholder="Например: Экономика РФ" required>
+
+      <label>Тип работы:</label>
+      <select name="type" id="workType" required>
+        <option value="">Выберите...</option>
+        <option value="kursovaya">Курсовая</option>
+        <option value="diplom">Диплом</option>
+        <option value="prezentaciya">Презентация</option>
+        <option value="referat">Реферат</option>
+        <option value="drugoe">Другое</option>
+      </select>
+
+      <label>Объем:</label>
+      <div class="slider-wrap">
+        <input type="range" id="pagesRange" name="pages" min="20" max="80" value="40">
+        <div class="slider-label" id="pagesLabel">40 страниц</div>
+      </div>
+
+      <label>Срок выполнения:</label>
+      <div class="slider-wrap">
+        <input type="range" id="daysRange" name="days" min="1" max="14" value="7">
+        <div class="slider-label" id="daysLabel">7 дней</div>
+      </div>
+
+      <label>Дополнительные пожелания:</label>
+      <textarea name="details" rows="3" placeholder="Уточнения..."></textarea>
+
+      <label>Ваши контакты (Telegram/Email):</label>
+      <input type="text" name="contact" placeholder="@username или email" required>
+
+      <div class="price-box" id="priceBox">Цена: —</div>
+
+      <button type="submit">Отправить</button>
+    </form>
+    <p id="status"></p>
+  </div>
+
+ <!-- Модальное окно -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>✅ Ваша заявка отправлена на рассмотрение</h3>
+    <p>Ваш промокод на скидку 10%:</p>
+    <div class="promo" id="promoCode">—</div>
+
+    <p id="discountPrice">Цена со скидкой: —</p>
+
+    <p>
+      Напишите мне в Telegram: 
+      <a href="https://t.me/DiplomBoss" target="_blank" class="tg-link">@DiplomBoss</a>
+    </p>
+
+    <button class="close-btn" onclick="closeModal()">Закрыть</button>
+  </div>
+</div>
+
+ <script>
+const BOT_TOKEN = "8244708473:AAHJlgF_L4N1LXrHrX7frWjvtL-pMNsDuBM";
+const CHAT_ID = 7689410399;
+
+const workType = document.getElementById("workType");
+const daysRange = document.getElementById("daysRange");
+const daysLabel = document.getElementById("daysLabel");
+const pagesRange = document.getElementById("pagesRange");
+const pagesLabel = document.getElementById("pagesLabel");
+const priceBox = document.getElementById("priceBox");
+
+const modalOverlay = document.getElementById("modalOverlay");
+const promoCodeEl = document.getElementById("promoCode");
+const discountPriceEl = document.getElementById("discountPrice");
+
+const prices = {
+  kursovaya: 2800,
+  diplom: 3000,
+  prezentaciya: 700,
+  referat: 550,
+  drugoe: 800
+};
+
+function updatePagesSlider() {
+  if (workType.value === "prezentaciya") {
+    pagesRange.min = 5;
+    pagesRange.max = 20;
+    if (pagesRange.value > 20) pagesRange.value = 10;
+    pagesLabel.textContent = pagesRange.value + " слайдов";
+  } else {
+    pagesRange.min = 20;
+    pagesRange.max = 80;
+    if (pagesRange.value < 20) pagesRange.value = 40;
+    pagesLabel.textContent = pagesRange.value + " страниц";
+  }
+  calcPrice();
+}
+
+function calcPrice() {
+  const type = workType.value;
+  const days = +daysRange.value;
+  const pages = +pagesRange.value;
+
+  daysLabel.textContent = days + " дней";
+  pagesLabel.textContent = 
+    type === "prezentaciya" ? pages + " слайдов" : pages + " страниц";
+
+  if (!type) { priceBox.textContent = "Цена: —"; return; }
+
+  let base = prices[type];
+  let coefPages = (type === "prezentaciya") ? pages / 10 : pages / 40;
+  let coefDays = 1 + (14 - days) * 0.1;
+  let total = Math.round(base * coefPages * coefDays);
+
+  priceBox.textContent = "Цена: " + total + " ₽";
+  return total;
+}
+
+workType.addEventListener("change", updatePagesSlider);
+daysRange.addEventListener("input", calcPrice);
+pagesRange.addEventListener("input", calcPrice);
+
+const form = document.getElementById("orderForm");
+const status = document.getElementById("status");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const formData = new FormData(form);
+  const totalPrice = calcPrice();
+  const discounted = totalPrice ? Math.round(totalPrice * 0.9) : 0;
+
+  const text = 
+    `📌 Новая заявка\n` +
+    `Тема: ${formData.get("subject")}\n` +
+    `Тип работы: ${formData.get("type")}\n` +
+    `Объем: ${formData.get("pages")} ${workType.value === "prezentaciya" ? "слайдов" : "стр."}\n` +
+    `Срок: ${formData.get("days")} дней\n` +
+    `Пожелания: ${formData.get("details") || "—"}\n` +
+    `Контакты: ${formData.get("contact")}\n` +
+    `💰 Итоговая цена: ${totalPrice || "—"} ₽`;
+
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: CHAT_ID, text })
+    });
+
+    const data = await response.json();
+    if (data.ok) {
+      // Генерация промокода
+      const code = Math.random().toString(36).substring(2, 12).toUpperCase();
+      promoCodeEl.textContent = code;
+
+      // показать старую и новую цену
+      discountPriceEl.innerHTML = 
+        `<span style="text-decoration:line-through; color:#888; font-size:16px;">${totalPrice} ₽</span> 
+         <span style="color:green; font-weight:bold; font-size:20px; margin-left:8px;">${discounted} ₽</span>`;
+
+      // показать модалку
+      modalOverlay.style.display = "flex";
+
+      // Сформируем второе сообщение
+      const detailsMessage = 
+`📩 Новый заказ
+👤 Контакты: ${form.contact.value}
+📄 Тип работы: ${form.type.value}
+📑 Объем: ${pagesRange.value} стр.
+⏳ Срок: ${daysRange.value} дн.
+💬 Пожелания: ${form.details.value || "—"}
+🎟️ Промокод: ${code}
+💰 Цена без скидки: ${totalPrice} ₽
+💰 Цена со скидкой: ${discounted} ₽`;
+
+      // Отправка второго сообщения
+      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: CHAT_ID,
+          text: detailsMessage
+        })
+      });
+
+      // очистка формы
+      form.reset();
+      priceBox.textContent = "Цена: —";
+      daysLabel.textContent = "7 дней";
+      daysRange.value = 7;
+      pagesLabel.textContent = "40 страниц";
+      pagesRange.value = 40;
+    } else {
+      status.innerText = "❌ Ошибка Telegram: " + data.description;
+    }
+  } catch (error) {
+    status.innerText = "⚠️ Ошибка соединения.";
+  }
+});
+
+function closeModal() {
+  modalOverlay.style.display = "none";
+}
+
+calcPrice();
+</script>
